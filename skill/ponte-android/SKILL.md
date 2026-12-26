@@ -62,6 +62,16 @@ concluir que "nada mudou"** — o app pode ter morrido. `wait --texto` devolve `
 [--pacote PKG] [--crashes] [--bruto] [--seguir]`. Limite: o logcat é ring buffer (~minutos; o buffer
 `crash` dura mais) — rode `watch` na sessão para não perder nada.
 
+## Atalhos do celular (sem adb à mão)
+
+`estado` (tela, app em foco, bateria, volume, brilho, redes — 1 chamada) · `volume [up|down|mudo|0-100]` ·
+`brilho [up|down|auto|0-100]` · `tela on|off|desbloquear|timeout S` · `abrir <apelido|pacote|trecho>` · `fechar <app>` ·
+`apps [filtro]` · `url <https://…>` · `wifi|dados|bluetooth|aviao on|off` · `girar auto|retrato|paisagem` ·
+`painel notificacoes|rapido|fechar` · `naoperturbe on|off`. Todos devolvem o **valor real lido de volta** (o aparelho pode
+recusar). `abrir/fechar/url/tela/girar/painel` aceitam `--wait`. Antes de `abrir`, `ponte apps <filtro>` acha o pacote.
+`wifi off`/`aviao on` recusam em adb sem fio (`--forcar`); `tela off` num aparelho com PIN **tranca** o celular e `tela
+desbloquear` não digita senha: não apague a tela sem necessidade.
+
 ## Armadilhas já pagas
 
 - **Escala:** o `screenshot` sai 900×2000 e a tela real é 1080×2400 — **×1,20** se for tocar por

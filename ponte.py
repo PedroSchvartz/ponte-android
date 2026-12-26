@@ -122,6 +122,21 @@ def comando_mirror(serial: str | None = None, hint: str | None = None,
     return cmd
 
 
+class Shell:
+    """So o shell do aparelho (adb), SEM subir o agente uiautomator2: ~1 s mais rapido e nao
+    depende do agente estar saudavel. E o que os atalhos (volume, brilho, estado...) usam."""
+
+    def __init__(self, serial: str | None = None) -> None:
+        try:
+            self._dev = _adb().device(serial) if serial else _adb().device()
+        except Exception as e:
+            raise ErroPonte(f"nenhum aparelho adb encontrado ({e}); veja `ponte devices`") from e
+        self.serial = self._dev.serial
+
+    def shell(self, cmd: str) -> str:
+        return self._dev.shell(cmd)
+
+
 class Ponte:
     """Conexao com UM aparelho via uiautomator2. Reusavel (mantem 1 agente RPC vivo)."""
 
@@ -196,6 +211,10 @@ class Ponte:
         sair errado no aparelho, falta habilitar esse IME -- proximo passo do setup.
         """
         self.d.send_keys(conteudo)
+
+    def shell(self, cmd: str) -> str:
+        """Roda um comando no shell do aparelho e devolve o texto (usado pelos atalhos)."""
+        return self.d.adb_device.shell(cmd)
 
     def hora_aparelho(self) -> str:
         """Relogio do aparelho no formato do logcat (`MM-DD HH:MM:SS.mmm`)."""

@@ -39,6 +39,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from time import perf_counter
 
+import atalhos
 import logcat
 import ponte
 import vigia
@@ -262,6 +263,32 @@ def _cmd_tap_by(args) -> dict:
     return _com_tela({"ok": True, "cmd": "tap-by", "selector": args.seletor, "ms": round(ms, 1)}, tela)
 
 
+def _cmd_atalho(args) -> dict:
+    """Atalhos do celular (volume, brilho, tela, abrir app...): ver atalhos.py."""
+    fn, _ajuda, muda_tela, extras = atalhos.REGISTRO[args.cmd]
+    com_espera = muda_tela and getattr(args, "wait", False)
+    p = _abrir(args) if com_espera else ponte.Shell(args.serial)   # sem --wait: so o adb, sem agente
+    opcoes = {k.lstrip("-"): getattr(args, k.lstrip("-")) for k, _ in extras}
+    res: dict = {}
+
+    def agir():
+        res.update(fn(p.shell, args.valor, serial=p.serial, **opcoes))
+
+    if com_espera:
+        ms, tela = _executar(args, p, args.cmd, agir, valor=args.valor)
+    else:
+        vigia.registrar_acao(args.cmd, valor=args.valor)
+        _, ms = _timed(agir)
+        tela = None
+    payload = {"ok": True, "cmd": args.cmd, **res, "ms": round(ms, 1)}
+    if not args.json:
+        if not payload["ok"]:
+            print(f"erro: {payload.get('error')}", file=sys.stderr)
+        else:
+            print(f"{args.cmd}  ({ms:.0f} ms)  " + json.dumps(res, ensure_ascii=False))
+    return _com_tela(payload, tela)
+
+
 def _cmd_reset(args) -> dict:
     ponte.reiniciar_agente(args.serial)
     if not args.json:
@@ -409,6 +436,8 @@ exemplos:
   ponte clipboard --json
   ponte bench --n 30
   ponte mirror                     # espelha a tela no PC (scrcpy)
+  ponte estado                     # tela, app em foco, bateria, volume, brilho, redes
+  ponte volume 50 | brilho 30 | tela off | abrir calculadora --wait | url https://exemplo.com
 
 Cada acao no aparelho mostra o round-trip em ms (campo "ms" no JSON). Com mais de um
 aparelho, use --serial <serial>. --json faz qualquer comando sair como um objeto JSON.
@@ -535,6 +564,19 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--seconds", type=float, default=None,
                    help=f"duracao do --seguir (default {vigia.WATCH_S:g}, teto {vigia.TETO_WATCH_S:g})")
     c.set_defaults(func=_cmd_log)
+
+    for nome, (_fn, ajuda, muda_tela, extras) in atalhos.REGISTRO.items():
+        c = sub.add_parser(nome, parents=[common, dev] + ([aj] if muda_tela else []), help=ajuda,
+                           description=ajuda)
+        c.add_argument("valor", nargs="*", help="argumentos (ver a ajuda do comando)")
+        for flag, kw in extras:
+            c.add_argument(flag, **kw)
+        if muda_tela:
+            c.add_argument("--wait", action="store_true",
+                           help="bloqueia ate a tela assentar e devolve o que mudou")
+            c.add_argument("--timeout", type=float, default=vigia.TIMEOUT_S,
+                           help=f"espera maxima do --wait (s; default {vigia.TIMEOUT_S:g}, teto {vigia.TETO_S:g})")
+        c.set_defaults(func=_cmd_atalho)
 
     c = sub.add_parser("mirror", parents=[common, dev],
                        help="espelha a tela do celular no PC (via scrcpy)")

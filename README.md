@@ -85,11 +85,37 @@ Os **testes unitários rodam sem celular**: `python -m unittest discover -s test
 | `wait [--texto X \| --sumir X]` | esperar a tela assentar, ou um texto aparecer/sumir |
 | `watch [--seconds N]` | ao vivo: mudanças de tela e eventos de log (JSON por linha) |
 | `log [--desde S] [--pacote PKG] [--crashes] [--bruto] [--seguir]` | terminal do celular |
+| atalhos | `estado` `volume` `brilho` `tela` `abrir` `fechar` `apps` `url` `wifi` `dados` `bluetooth` `aviao` `girar` `painel` `naoperturbe` — ver a seção abaixo |
 | `reset` | reiniciar o agente uiautomator2 travado ("UiAutomationService already registered") |
 | `bench` · `mirror` | latência round-trip · espelho da tela via [scrcpy](https://github.com/Genymobile/scrcpy) (instale à parte) |
 
 `--json` em qualquer comando devolve um objeto estável (`ok`, `cmd`, campos, `ms`); em falha,
 `{"ok": false, "error": …}` e saída 2. Com vários aparelhos, use `--serial`.
+
+### Atalhos do celular
+
+Os controles que mais se usam, sem decorar comando de adb. Rodam só pelo adb (não sobem o agente:
+~0,2 s) e **devolvem o valor real lido de volta**, porque o aparelho pode recusar o pedido.
+
+| Atalho | Exemplos |
+|---|---|
+| `estado` | tela, app em foco, bateria, volume, brilho, Wi-Fi/dados/bluetooth/avião, rotação — numa chamada |
+| `volume` | `volume` (lê) · `volume 50` (%) · `volume up` · `volume mudo` · `--stream toque\|alarme\|chamada` |
+| `brilho` | `brilho 30` (%) · `brilho up` · `brilho auto` (0 vira o mínimo: nunca apaga a tela) |
+| `tela` | `tela off` · `tela on` · `tela desbloquear` · `tela timeout 300` · `tela manter on` |
+| `abrir` / `fechar` | `abrir calculadora` (apelidos: câmera, configurações, telefone, navegador, galeria…) · `abrir com.whatsapp` · `abrir chrome` (trecho único) · `fechar chrome` |
+| `apps` | `apps` / `apps google` — pacotes com ícone no launcher |
+| `url` | `url https://exemplo.com` |
+| `wifi` · `dados` · `bluetooth` · `aviao` | `wifi off` etc. |
+| `girar` | `girar auto\|retrato\|paisagem` |
+| `painel` | `painel notificacoes\|rapido\|fechar` |
+| `naoperturbe` | `naoperturbe on\|off` |
+
+`abrir`, `fechar`, `url`, `tela`, `girar` e `painel` aceitam `--wait` (devolvem o que mudou na tela).
+
+Cuidados embutidos: `wifi off` e `aviao on` **recusam** num aparelho conectado por Wi-Fi (você perderia
+o controle; `--forcar` libera); `tela desbloquear` não digita senha — se houver PIN/biometria, avisa
+e para; `fechar` nunca apaga dados do app; entradas vão escapadas para o shell do aparelho.
 
 ### Como ler o `tela` de um `--wait`
 

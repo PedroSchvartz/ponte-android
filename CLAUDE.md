@@ -109,9 +109,18 @@ A IA **não estima espera**: a ferramenta avisa quando a tela mudou **e assentou
   em vez de 30 s). `--wait` e `wait` trazem `logs`; `watch` emite `ev:"log"`. Verificado com linhas sintéticas via
   `log -p e` (`flutter`, `AndroidRuntime`); **não** testado com crash real de app. Latência do `--wait` intacta
   (mediana ~1,5–1,6 s). Ruído de sistema (`avc: denied`, `libc`) é filtrado por pid do app/tags de runtime.
+- **Atalhos (`atalhos.py`, 2026-12-26):** `estado`, `volume`, `brilho`, `tela`, `abrir`/`fechar`/`apps`/`url`, `wifi`/`dados`/
+  `bluetooth`/`aviao`, `girar`, `painel`, `naoperturbe`. Rodam por `ponte.Shell` (só adb, sem subir o uiautomator2); `--wait`
+  (nos que mexem na tela) usa o `Ponte` completo. Registro único `atalhos.REGISTRO` → a CLI gera os subcomandos dele.
+  **Sempre lê de volta** e reporta o valor real: no Moto G84/Android 15 `cmd media_session volume --set` aceita e IGNORA
+  (achado ao verificar no aparelho); `cmd audio set-volume <stream> <n>` funciona, com `media_session` como fallback.
+  Guardas: `wifi off`/`aviao on` recusam com adb sem fio (`--forcar`); `tela desbloquear` não digita credencial; entrada
+  validada (`_PKG`) ou `shlex.quote`. **Verificado no aparelho:** estado, volume (↑↓/%/stream), brilho (%/auto), apps,
+  abrir (apelido/pacote/trecho/ambíguo/inexistente) `--wait`, painel, fechar, tela off/desbloquear (com PIN: recusa certo).
+  **Só teste unitário:** wifi/dados/bluetooth/aviao, girar, naoperturbe, url, tela timeout/manter.
 - **Limites conhecidos:** movimento contínuo (vídeo/animação) nunca assenta → devolve
   `movimento_continuo` no timeout; latência no Moto G84: assentar ≈ 0,9–2 s por transição
-  (grab ~140 ms/frame ≈ 6 fps). Testes: `.venv\Scripts\python.exe -m unittest discover -s tests` (43 em 2026-12-26; `tests/test_cli.py` cobre flags/teto/hora do log).
+  (grab ~140 ms/frame ≈ 6 fps). Testes: `.venv\Scripts\python.exe -m unittest discover -s tests` (55 em 2026-12-26; `tests/test_cli.py` cobre flags/teto/hora do log).
 - **Decisão:** não importamos o `OnlineSelector` (traz numpy/imagehash e dedup de frames que aqui
   não servem); copiamos só a ideia. Se a calibração EMA fizer falta (tela com animação constante),
   trazê-la de lá em vez de reinventar.
