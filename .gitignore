@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+# capturas de tela e trilha de acoes (geradas em runtime; podem mostrar dados pessoais)
+prints/
+screenshot_*.png
+# notas internas de planejamento e imagens avulsas
+planning/
+home.png

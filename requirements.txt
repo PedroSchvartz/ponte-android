@@ -1,0 +1,9 @@
+# ponte_android -- acoes no celular Android pelo PC.
+# Camada fina sobre uiautomator2 (openatx, MIT): tap/swipe/screenshot/dump-UI/keys/
+# tap-by + input unicode. Traz junto o adbutils (adb embutido) e o Pillow (a captura
+# de tela volta como imagem PIL).
+# Fixado na 3.7.0 apos o smoke test passar nesta maquina + aparelho (2026-06-30).
+#
+# O comando `mirror` usa o scrcpy -- binario externo (nao pip): instale a parte
+# (winget/scoop/choco), ver README.
+uiautomator2==3.7.0
